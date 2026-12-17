@@ -12,7 +12,7 @@ This project explores the **interrelationships between physiological signals**, 
 
 The system features a complete **Edge AI pipeline**, allowing optimized models to run on resource-constrained microcontrollers (Arduino Nano 33 BLE Sense and Raspberry Pi Pico) for real-time, wearable monitoring.
 
-## 🚀 Key Features
+##  Key Features
 
 ### 1. Cross-Modal Signal Synthesis (Intermapping)
 Using advanced architectures (Hybrid Transformer-CNNs, Bi-LSTMs), we map:
@@ -38,23 +38,23 @@ Beyond signal reconstruction, the system estimates clinical biomarkers:
 
 ## 📂 Repository Organization
 
-### 🧠 Models (`src/models/`)
+###  Models (`src/models/`)
 * `spo2_transformer_cnn.py`: State-of-the-art Hybrid Transformer-CNN for robust SpO2 estimation.
 * `lstm_ppg_model.py`: Baseline LSTM architecture for temporal signal mapping.
 * `tinyml_lstm_model.py`: Highly optimized, low-parameter model designed for edge deployment.
 
-### 📉 Analysis (`src/analysis/`)
+###  Analysis (`src/analysis/`)
 * `hrv_analysis.py` & `prv_analysis.py`: Extracts time/frequency-domain metrics for autonomic nervous system assessment.
 * `bp_estimation_mimic.py`: Regression models trained on MIMIC datasets for cuffless BP estimation.
 * `respiratory_rate_prediction.py`: Derives breathing rate from signal amplitude modulation (AM) and frequency modulation (FM).
 
-### 🛠️ Firmware (`firmware/`)
+###  Firmware (`firmware/`)
 * **Arduino:** Contains the `.ino` sketch and `.cpp` model weights. Supports "CSV Playback" mode to test models without a signal generator.
 * **Pico:** Pure MicroPython implementation (`pico_main.py`) proving platform independence.
 
 ---
 
-## ⚡ Quick Start
+##  Quick Start
 
 ### 1. Installation
 ```bash
