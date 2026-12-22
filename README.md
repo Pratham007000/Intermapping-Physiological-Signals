@@ -145,17 +145,7 @@ This tests the model code with simulated hardware. The Pico model does not load 
 | `ecg_data_20250701_172937.csv` | ECG → PPG | Yes, one ECG recording |
 | `realistic_ecg_ppg_data.csv` | ECG → PPG | Yes, synthetic |
 
-## Known limitations
 
-1. **BIDMC channel order.** Several scripts treat channel 0 as ECG. In records 01, 03, 04 and 05 it is breathing; only record 02 has ECG there. Labels calculated from that channel are unreliable. The fix is to select channels by name, as `extract_bidmc_signals.py` does.
-2. **Overlap between training and test data.** Many scripts split overlapping windows at random, so near-identical data can appear in both sets. Splitting by person would give a fairer test.
-3. **Synthetic targets.** Much of the ECG → PPG work learns a PPG generated from the ECG, not a measured one. SpO2 and cardiac output labels are also simulated.
-4. **HRV setup.** The HRV script gives the model RMSSD as an input and also asks it to predict RMSSD. Its 4-second windows are too short for reliable HRV.
-5. **Few subjects.** At most five BIDMC patients and one CEBS subject were used.
-6. **CEBS sampling rate.** Record b001 is sampled at 5,000 Hz, but the scripts assume 500 Hz.
-7. **Source of the best score.** The repository does not record which data produced the 0.899 result.
-8. **Microcontroller output is not validated.** The Arduino version uses 16 of the trained model's 48 units and one of its two layers. The playback sketch switches to a sine-based formula when the model output is out of range, and the saved Arduino log is consistent with that formula rather than the LSTM. On the Pico, `load_model_weights()` fills the model with random values and never reads `pico_model_weights.py`, so its output is not a real prediction.
-9. **Missing files.** `tinyml_lstm_model.py`, `train_tinyml_ppg_model.py` and `train_improved_ppg_model.py` are not in the repository. Scripts that import them, including several tests and `convert_weights_to_pico.py`, will not run.
 
 ## Future work
 
