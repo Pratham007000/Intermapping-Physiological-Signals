@@ -44,7 +44,7 @@ Most of these scripts use a CNN–Transformer hybrid.
 
 ### Running on microcontrollers
 
-Both ports use a 16-unit, single-layer LSTM with whole-number (fixed-point) weights. The code is hand-written and does not use TensorFlow Lite.
+Both ports use a 16-unit, single-layer LSTM with whole-number (fixed-point) weights. The code is hand-written and does not use TensorFlow Lite. The Arduino version contains weights from the trained model. The Pico version currently runs on random placeholder weights.
 
 | Folder or file | What it does |
 |---|---|
@@ -103,23 +103,12 @@ This uses the ECG recording in this repository and a **synthetic** PPG target ge
 
 ### 3. Train ECG → PPG on measured signals
 
-`train_lstm_model.py` needs `bidmc01_ecg.csv` and `bidmc01_ppg.csv`. Create them with the snippet below, which picks each channel by name:
-
-```python
-import numpy as np
-import wfdb
-
-record = wfdb.rdrecord("bidmc01", pn_dir="bidmc/1.0.0/")
-names = [name.strip(" ,") for name in record.sig_name]
-np.savetxt("bidmc01_ecg.csv", record.p_signal[:, names.index("II")], delimiter=",")
-np.savetxt("bidmc01_ppg.csv", record.p_signal[:, names.index("PLETH")], delimiter=",")
-```
-
-Do not use `extract_bidmc_signals.py` for this. It saves channel 0 as ECG, but channel 0 in this record is breathing.
-
 ```bash
+python extract_bidmc_signals.py
 python train_lstm_model.py
 ```
+
+The first script reads record `bidmc01` from PhysioNet and saves its ECG (lead II) and PPG as `bidmc01_ecg.csv` and `bidmc01_ppg.csv`. If you created these files before with an older version of the script, run it again, because that version saved breathing as ECG.
 
 ### 4. Run on an Arduino Nano 33 BLE Sense
 
@@ -141,7 +130,7 @@ See [README_ARDUINO_SETUP.md](README_ARDUINO_SETUP.md) and [ARDUINO_IDE_SETUP_IN
 python test_pico_code.py
 ```
 
-This tests the model code only. `pico_main.py` currently has a syntax error on line 141 (a stray `\n`) that must be removed before it will run on a board. See [PICO_DEPLOYMENT_GUIDE.md](PICO_DEPLOYMENT_GUIDE.md) for wiring and upload steps.
+This tests the model code with simulated hardware. The Pico model does not load the trained weights yet (see limitation 8). See [PICO_DEPLOYMENT_GUIDE.md](PICO_DEPLOYMENT_GUIDE.md) for wiring and upload steps.
 
 ## Datasets
 
@@ -158,19 +147,20 @@ This tests the model code only. `pico_main.py` currently has a syntax error on l
 
 ## Known limitations
 
-1. **BIDMC channel order.** Several scripts treat channel 0 as ECG. In records 01, 03, 04 and 05 it is breathing; only record 02 has ECG there. Labels calculated from that channel are unreliable. The fix is to select channels by name, as in the snippet above.
+1. **BIDMC channel order.** Several scripts treat channel 0 as ECG. In records 01, 03, 04 and 05 it is breathing; only record 02 has ECG there. Labels calculated from that channel are unreliable. The fix is to select channels by name, as `extract_bidmc_signals.py` does.
 2. **Overlap between training and test data.** Many scripts split overlapping windows at random, so near-identical data can appear in both sets. Splitting by person would give a fairer test.
 3. **Synthetic targets.** Much of the ECG → PPG work learns a PPG generated from the ECG, not a measured one. SpO2 and cardiac output labels are also simulated.
 4. **HRV setup.** The HRV script gives the model RMSSD as an input and also asks it to predict RMSSD. Its 4-second windows are too short for reliable HRV.
 5. **Few subjects.** At most five BIDMC patients and one CEBS subject were used.
 6. **CEBS sampling rate.** Record b001 is sampled at 5,000 Hz, but the scripts assume 500 Hz.
 7. **Source of the best score.** The repository does not record which data produced the 0.899 result.
-8. **Microcontroller output is not validated.** The board uses 16 of the trained model's 48 units and one of its two layers. The playback sketch switches to a sine-based formula when the model output is out of range, and the saved Arduino log is consistent with that formula rather than the LSTM.
+8. **Microcontroller output is not validated.** The Arduino version uses 16 of the trained model's 48 units and one of its two layers. The playback sketch switches to a sine-based formula when the model output is out of range, and the saved Arduino log is consistent with that formula rather than the LSTM. On the Pico, `load_model_weights()` fills the model with random values and never reads `pico_model_weights.py`, so its output is not a real prediction.
 9. **Missing files.** `tinyml_lstm_model.py`, `train_tinyml_ppg_model.py` and `train_improved_ppg_model.py` are not in the repository. Scripts that import them, including several tests and `convert_weights_to_pico.py`, will not run.
 
 ## Future work
 
-- Select BIDMC channels by name and rerun the affected experiments.
+- Load the trained weights in the Pico version.
+- Select BIDMC channels by name in the remaining scripts and rerun the affected experiments.
 - Split data by person and report results on people the model has not seen.
 - Train ECG → PPG on measured pairs from more people.
 - Compare the board's output with the same model on a computer.

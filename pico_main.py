@@ -138,7 +138,8 @@ class PicoECGPPGSystem:
             
             # Add to ECG buffer
             self.ecg_buffer[self.buffer_index] = ecg_sample
-            self.buffer_index = (self.buffer_index + 1) % len(self.ecg_buffer)\n            
+            self.buffer_index = (self.buffer_index + 1) % len(self.ecg_buffer)
+            
             # Apply signal processing (optional filtering)
             filtered_ecg = self.signal_processor.moving_average_filter(ecg_sample)
             
@@ -196,7 +197,7 @@ class PicoECGPPGSystem:
         """Send data via UART in CSV format."""
         try:
             timestamp = time.ticks_ms()
-            data_line = f"{timestamp},{ecg:.4f},{ppg:.4f},{hr}\\n"
+            data_line = f"{timestamp},{ecg:.4f},{ppg:.4f},{hr}\n"
             self.uart.write(data_line)
         except Exception as e:
             print(f"UART error: {e}")
@@ -221,7 +222,7 @@ class PicoECGPPGSystem:
         )
         
         # Send UART header
-        self.uart.write("timestamp,ecg,ppg,heart_rate\\n")
+        self.uart.write("timestamp,ecg,ppg,heart_rate\n")
         
         print("System running! ECG->PPG conversion active.")
     
@@ -343,7 +344,7 @@ def main():
         # Print initial status
         system.print_status()
         
-        print("\\nOptions:")
+        print("\nOptions:")
         print("1. Run real-time mode (requires ECG sensor)")
         print("2. Run demo mode (synthetic ECG)")
         print("3. Show status")
@@ -354,7 +355,7 @@ def main():
         # For interactive mode, uncomment the following:
         """
         while True:
-            print("\\nEnter command (1=real-time, 2=demo, 3=status, q=quit):")
+            print("\nEnter command (1=real-time, 2=demo, 3=status, q=quit):")
             # In real Pico, you'd read from UART or use buttons
             # For demo, we'll run demo mode
             system.run_demo_mode(10)
@@ -362,7 +363,7 @@ def main():
         """
         
     except KeyboardInterrupt:
-        print("\\nInterrupted by user")
+        print("\nInterrupted by user")
         if 'system' in locals():
             system.stop_sampling()
     except Exception as e:
